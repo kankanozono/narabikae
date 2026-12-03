@@ -988,7 +988,7 @@
     // Supabase 接続設定
     // =========================================================
     const SUPABASE_URL = 'https://ptkldulladfsxhjurdkr.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_7sdvTL3GLzW37msIAgBXtA_por4l3kZ';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB0a2xkdWxsYWRmc3hoanVyZGtyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNjc5NzIsImV4cCI6MjExMTg0Mzk3Mn0.f3I9Cp5xR_RlqXMz6FD9wiRKs-m5_7sVs0Wdzzfu07k';
     const SUPABASE_TABLE = 'gacha_records';
     // 大当たり（gold）のみランキング対象にする場合は true、ニアピン（red）も含める場合は false
     const RECORD_GOLD_ONLY = false;
@@ -1074,6 +1074,7 @@
 
       const headers = {
         apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
       };
       const tierFilter = RECORD_GOLD_ONLY ? '&tier=eq.gold' : '';
       const baseEndpoint = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/${SUPABASE_TABLE}`;
@@ -1107,6 +1108,7 @@
           headers: {
             'Content-Type': 'application/json',
             apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
             Prefer: 'return=minimal',
           },
           body: JSON.stringify({ pulls, tier }),
