@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>わたなべみなみ 並び替えガチャ</title>
+  <style>
+    :root {
+      --bg-dark: #0e1018;
+      --bg-card: rgba(24, 28, 42, 0.92);
+      --accent-gold: #ffd54f;
+      --accent-gold-deep: #ff8f00;
+      --accent-red: #ff3b5c;
+      --accent-cyan: #38bdf8;
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 18%, #1e253d 0%, var(--bg-dark) 75%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    }
+
+    .app {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: calc(var(--safe-top) + 10px) 14px calc(var(--safe-bottom) + 12px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .app.shake-light {
+      animation: shakeLight 0.45s ease-in-out infinite;
+    }
+    .app.shake-heavy {
+      animation: shakeHeavy 0.22s ease-in-out infinite;
+    }
+
+    @keyframes shakeLight {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-2px, 1px) rotate(-0.4deg); }
+      50% { transform: translate(2px, -1px) rotate(0.4deg); }
+      75% { transform: translate(-1px, -2px) rotate(-0.3deg); }
+    }
+
+    @keyframes shakeHeavy {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-6px, 4px) rotate(-1.2deg); }
+      40% { transform: translate(6px, -4px) rotate(1.2deg); }
+      60% { transform: translate(-5px, -3px) rotate(-0.9deg); }
+      80% { transform: translate(5px, 3px) rotate(0.9deg); }
+    }
+
+    .screen-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 90;
+    }
+    .screen-flash.gold {
+      background: radial-gradient(circle, rgba(255, 248, 190, 0.96) 0%, rgba(255, 193, 7, 0.65) 55%, rgba(255, 111, 0, 0.2) 100%);
+      animation: flashAnim 0.75s ease-out forwards;
+    }
+    .screen-flash.red {
+      background: radial-gradient(circle, rgba(255, 190, 200, 0.92) 0%, rgba(255, 59, 92, 0.62) 55%, rgba(180, 10, 40, 0.22) 100%);
+      animation: flashAnim 0.65s ease-out forwards;
+    }
+    @keyframes flashAnim {
+      0% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    /* ヘッダー */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 36px;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .sound-btn {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* 画面切り替え */
+    .screen {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      z-index: 5;
+    }
+    .screen.active {
+      display: flex;
+      animation: fadeScreen 0.25s ease;
+    }
+    @keyframes fadeScreen {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 初期画面 */
+    .title-card {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .chars-preview {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .char-tile {
+      width: 38px;
+      height: 44px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      font-weight: 800;
+      box-shadow: 0 4px 0 #0f172a;
+    }
+
+    .main-title {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+    }
+
+    .sub-desc {
+      margin: 0 0 14px;
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--text-sub);
+    }
+
+    .prize-mini-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.75);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 18px;
+      font-size: 12px;
+      text-align: left;
+    }
+
+    .prize-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .gold-txt {
+      color: var(--accent-gold);
+      font-weight: 800;
+    }
+    .red-txt {
+      color: var(--accent-red);
+      font-weight: 800;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 15px 18px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ffd54f 0%, #ff8f00 100%);
+      color: #1a1204;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #b25a00, 0 12px 24px rgba(255, 160, 0, 0.35);
+      transition: transform 0.1s ease;
+    }
+    .btn-primary:active {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 #b25a00;
+    }
+
+    /* 1連・10連・50連 選択画面 */
+    .select-box {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .select-heading {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .pity-status {
+      font-size: 12px;
+      color: var(--text-sub);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .gacha-choice-btn {
+      position: relative;
+      width: 100%;
+      padding: 16px 18px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: linear-gradient(145deg, #252c44 0%, #171b2c 100%);
+      color: var(--text-main);
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 6px 0 #0b0d16;
+      transition: transform 0.1s ease;
+    }
+    .gacha-choice-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 #0b0d16;
+    }
+
+    .gacha-choice-btn.ten {
+      background: linear-gradient(145deg, #2b3a67 0%, #19223f 100%);
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
+    .recommend-badge {
+      position: absolute;
+      top: -10px;
+      right: 12px;
+      background: linear-gradient(135deg, #ff3b5c 0%, #ff8f00 100%);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+      box-shadow: 0 3px 10px rgba(255, 59, 92, 0.45);
+    }
+
+    .gacha-choice-btn.fifty {
+      background: linear-gradient(135deg, #7c2d12 0%, #b91c1c 48%, #d97706 100%);
+      border: 2px solid var(--accent-gold);
+      box-shadow: 0 6px 0 #450a0a, 0 0 24px rgba(255, 213, 79, 0.45);
+      animation: pulseFifty 1.4s ease-in-out infinite;
+    }
+
+    @keyframes pulseFifty {
+      0%, 100% { box-shadow: 0 6px 0 #450a0a, 0 0 16px rgba(255, 213, 79, 0.35); }
+      50% { box-shadow: 0 6px 0 #450a0a, 0 0 28px rgba(255, 213, 79, 0.75); }
+    }
+
+    .choice-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .unlock-banner {
+      width: 100%;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent-gold);
+      background: rgba(255, 143, 0, 0.16);
+      border: 1px solid rgba(255, 213, 79, 0.45);
+      border-radius: 12px;
+      padding: 7px 10px;
+    }
+
+    /* ガチャ排出＆開封画面 */
+    .machine-stage {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 0;
+    }
+
+    .stage-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent-gold);
+      min-height: 20px;
+      text-align: center;
+    }
+
+    .capsule-machine {
+      position: relative;
+      width: 136px;
+      height: 164px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .machine-dome {
+      position: relative;
+      width: 122px;
+      height: 106px;
+      border-radius: 61px 61px 18px 18px;
+      background: radial-gradient(circle at 35% 25%, rgba(255, 255, 255, 0.45), rgba(56, 189, 248, 0.16) 55%, rgba(15, 23, 42, 0.78) 100%);
+      border: 3px solid rgba(255, 255, 255, 0.35);
+      overflow: hidden;
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .capsule-machine.aura-red .machine-dome {
+      border-color: #ff4d6d;
+      box-shadow: 0 0 28px rgba(255, 59, 92, 0.85), inset 0 0 24px rgba(255, 59, 92, 0.55);
+    }
+
+    .capsule-machine.aura-gold .machine-dome {
+      border-color: #ffd54f;
+      box-shadow: 0 0 36px rgba(255, 213, 79, 0.95), inset 0 0 28px rgba(255, 193, 7, 0.65);
+    }
+
+    .inner-ball {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      opacity: 0.85;
+    }
+
+    .machine-base {
+      width: 132px;
+      height: 58px;
+      margin-top: -6px;
+      border-radius: 14px 14px 22px 22px;
+      background: linear-gradient(180deg, #ef4444 0%, #991b1b 100%);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5);
+    }
+
+    .machine-knob {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff, #cbd5e1 65%, #64748b 100%);
+      border: 2px solid #334155;
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .capsule-machine.spinning .machine-knob {
+      transform: rotate(720deg);
+    }
+
+    /* 排出カプセルエリア */
+    .tray-area {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      margin-top: 8px;
+      background: rgba(15, 23, 42, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .tray-grid {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      gap: 6px;
+    }
+    .tray-grid.mode-1 {
+      grid-template-columns: 1fr;
+    }
+    .tray-grid.mode-10 {
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px 6px;
+    }
+    .tray-grid.mode-50 {
+      grid-template-columns: repeat(10, 1fr);
+      gap: 4px 3px;
+    }
+
+    .capsule-wrap {
+      position: relative;
+      display: grid;
+      place-items: center;
+      transform: scale(0) translateY(-24px);
+      opacity: 0;
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.18s ease;
+    }
+    .capsule-wrap.popped {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+
+    .capsule-wrap.hit-rare {
+      animation: rareBounce 0.6s ease infinite alternate;
+    }
+    @keyframes rareBounce {
+      from { transform: scale(1) translateY(0); }
+      to { transform: scale(1.16) translateY(-4px); }
+    }
+
+    .sunburst {
+      position: absolute;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 213, 79, 0.45) 0deg 12deg,
+        transparent 12deg 24deg
+      );
+      animation: spinSun 3s linear infinite;
+      pointer-events: none;
+      z-index: -1;
+    }
+    .capsule-wrap.red .sunburst {
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 59, 92, 0.45) 0deg 12deg,
+        transparent 12deg 24deg
+      );
+    }
+    @keyframes spinSun {
+      to { transform: rotate(360deg); }
+    }
+
+    .capsule {
+      position: relative;
+      border-radius: 50%;
+      overflow: hidden;
+      box-shadow: inset -4px -4px 8px rgba(0, 0, 0, 0.55), inset 3px 3px 6px rgba(255, 255, 255, 0.35), 0 4px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .mode-1 .capsule { width: 78px; height: 78px; }
+    .mode-10 .capsule { width: 46px; height: 46px; }
+    .mode-50 .capsule { width: 25px; height: 25px; }
+
+    .capsule-top, .capsule-bottom {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 50%;
+      transition: transform 0.28s ease, opacity 0.28s ease;
+    }
+    .capsule-top { top: 0; border-bottom: 2px solid rgba(0, 0, 0, 0.45); }
+    .capsule-bottom { bottom: 0; }
+
+    /* ハズレ：黒カプセル */
+    .capsule-wrap.black .capsule-top {
+      background: linear-gradient(180deg, #3f3f46 0%, #18181b 100%);
+    }
+    .capsule-wrap.black .capsule-bottom {
+      background: linear-gradient(180deg, #18181b 0%, #09090b 100%);
+    }
+
+    /* ニアピン：赤カプセル */
+    .capsule-wrap.red .capsule-top {
+      background: linear-gradient(180deg, #ff758f 0%, #e11d48 100%);
+    }
+    .capsule-wrap.red .capsule-bottom {
+      background: linear-gradient(180deg, #be123c 0%, #881337 100%);
+    }
+    .capsule-wrap.red .capsule {
+      box-shadow: 0 0 18px rgba(255, 59, 92, 0.9), inset 2px 2px 6px rgba(255, 255, 255, 0.5);
+    }
+
+    /* 大当たり：金カプセル */
+    .capsule-wrap.gold .capsule-top {
+      background: linear-gradient(180deg, #fff59d 0%, #fbc02d 100%);
+    }
+    .capsule-wrap.gold .capsule-bottom {
+      background: linear-gradient(180deg, #f57f17 0%, #b26a00 100%);
+    }
+    .capsule-wrap.gold .capsule {
+      box-shadow: 0 0 24px rgba(255, 213, 79, 1), inset 2px 2px 7px rgba(255, 255, 255, 0.75);
+    }
+
+    .capsule-wrap.opened .capsule-top {
+      transform: translateY(-10px) rotate(-18deg);
+      opacity: 0.2;
+    }
+    .capsule-wrap.opened .capsule-bottom {
+      transform: translateY(10px) rotate(18deg);
+      opacity: 0.2;
+    }
+
+    /* 結果画面 */
+    .result-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 4px 0;
+      overflow: hidden;
+    }
+
+    /* 雨エフェクト */
+    .rain-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .rain-drop {
+      position: absolute;
+      top: -24px;
+      width: 1.5px;
+      height: 18px;
+      background: linear-gradient(180deg, rgba(148, 163, 184, 0), rgba(148, 163, 184, 0.45));
+      animation: rainFall linear infinite;
+    }
+    @keyframes rainFall {
+      to { transform: translateY(105dvh); }
+    }
+
+    .result-content {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    /* 特大ヒーロー表示（大当たり・ニアピン） */
+    .hero-card {
+      width: 100%;
+      padding: 20px 14px;
+      border-radius: 24px;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(8px);
+    }
+
+    .hero-card.jackpot {
+      border: 2px solid var(--accent-gold);
+      box-shadow: 0 0 36px rgba(255, 213, 79, 0.55), inset 0 0 24px rgba(255, 193, 7, 0.22);
+      background: radial-gradient(circle at 50% 20%, rgba(255, 213, 79, 0.24), rgba(15, 23, 42, 0.94) 75%);
+    }
+
+    .hero-card.near {
+      border: 2px solid var(--accent-red);
+      box-shadow: 0 0 30px rgba(255, 59, 92, 0.5), inset 0 0 20px rgba(255, 59, 92, 0.2);
+      background: radial-gradient(circle at 50% 20%, rgba(255, 59, 92, 0.22), rgba(15, 23, 42, 0.94) 75%);
+    }
+
+    .hero-title-gold {
+      margin: 0 0 8px;
+      font-size: 28px;
+      font-weight: 900;
+      background: linear-gradient(90deg, #fff59d 0%, #ffd54f 35%, #ff8f00 70%, #fff59d 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 10px rgba(255, 179, 0, 0.65));
+    }
+
+    .hero-title-red {
+      margin: 0 0 8px;
+      font-size: 26px;
+      font-weight: 900;
+      color: #ff4d6d;
+      text-shadow: 0 0 16px rgba(255, 59, 92, 0.75);
+    }
+
+    .hit-count-badge {
+      display: inline-block;
+      margin-bottom: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .hero-card.jackpot .hit-count-badge {
+      background: rgba(255, 213, 79, 0.2);
+      border: 1px solid rgba(255, 213, 79, 0.6);
+      color: #ffe082;
+    }
+    .hero-card.near .hit-count-badge {
+      background: rgba(255, 59, 92, 0.2);
+      border: 1px solid rgba(255, 59, 92, 0.6);
+      color: #ff8fa3;
+    }
+
+    .hero-word {
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      padding: 12px 10px;
+      margin: 6px 0 12px;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.45);
+    }
+    .hero-card.jackpot .hero-word {
+      color: #ffe082;
+      border: 1px solid rgba(255, 213, 79, 0.5);
+    }
+    .hero-card.near .hero-word {
+      color: #ff8fa3;
+      border: 1px solid rgba(255, 59, 92, 0.5);
+    }
+
+    .hero-msg {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #f1f5f9;
+      font-weight: 700;
+    }
+
+    /* ハズレ表示 */
+    .miss-card {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.72) 0%, rgba(9, 13, 24, 0.9) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 22px;
+      padding: 12px;
+    }
+
+    .miss-label {
+      font-size: 16px;
+      font-weight: 800;
+      color: #94a3b8;
+      margin: 0 0 4px;
+    }
+
+    .miss-sub {
+      font-size: 11px;
+      color: #64748b;
+      margin: 0 0 10px;
+    }
+
+    .single-miss-word {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #cbd5e1;
+      background: rgba(30, 41, 59, 0.75);
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .multi-miss-list {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: grid;
+      gap: 5px;
+      padding-right: 2px;
+    }
+    .multi-miss-list.cols-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .multi-miss-list.cols-1 {
+      grid-template-columns: 1fr;
+    }
+
+    .miss-item {
+      background: rgba(30, 41, 59, 0.68);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 9px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .miss-item span.idx {
+      font-size: 10px;
+      color: #64748b;
+      margin-right: 4px;
+    }
+
+    .retry-btn {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      padding: 13px 16px;
+      margin-top: 8px;
+      border: none;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #1d4ed8;
+      flex-shrink: 0;
+    }
+    .retry-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 3px 0 #1d4ed8;
+    }
+
+    /* 紙吹雪 */
+    .confetti-piece {
+      position: fixed;
+      top: -14px;
+      width: 9px;
+      height: 14px;
+      z-index: 95;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+      to {
+        transform: translateY(108dvh) rotate(720deg);
+        opacity: 0.9;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="screenFlash" class="screen-flash"></div>
+  <div id="app" class="app">
+    <header class="top-bar">
+      <div class="badge-pill">全1,260通り（7文字並び替え）</div>
+      <button id="soundToggle" class="sound-btn" type="button">🔊 SE ON</button>
+    </header>
+
+    <!-- 1. 初期画面 -->
+    <section id="screenStart" class="screen active">
+      <div class="title-card">
+        <div class="chars-preview" aria-hidden="true">
+          <div class="char-tile">わ</div>
+          <div class="char-tile">た</div>
+          <div class="char-tile">べ</div>
+          <div class="char-tile">な</div>
+          <div class="char-tile">な</div>
+          <div class="char-tile">み</div>
+          <div class="char-tile">み</div>
+        </div>
+        <h1 class="main-title">わたなべみなみ 並び替えガチャ</h1>
+        <p class="sub-desc">7文字をランダムにシャッフル！<br>一致する並びを引けるか運試ししよう。</p>
+        <div class="prize-mini-box">
+          <div class="prize-row">
+            <span class="gold-txt">★ 大当たり：わたなべみなみ</span>
+            <span>1/1,260</span>
+          </div>
+          <div class="prize-row">
+            <span class="red-txt">◆ ニアピン賞：みなみわたなべ</span>
+            <span>1/1,260</span>
+          </div>
+        </div>
+        <button id="btnToSelect" class="btn-primary" type="button">抽選する</button>
+      </div>
+    </section>
+
+    <!-- 2. 1連 / 10連 / 50連 選択画面 -->
+    <section id="screenSelect" class="screen">
+      <div class="select-box">
+        <h2 class="select-heading">何連ガチャを引く？</h2>
+        <div id="pityStatus" class="pity-status">10連連続ハズレ：0 / 3回</div>
+
+        <button id="btnPull1" class="gacha-choice-btn" type="button">
+          <span>1連ガチャ</span>
+          <span class="choice-sub">1回シャッフル</span>
+        </button>
+
+        <button id="btnPull10" class="gacha-choice-btn ten" type="button">
+          <span class="recommend-badge">おすすめ</span>
+          <span>10連ガチャ</span>
+          <span class="choice-sub">10回まとめて抽選</span>
+        </button>
+
+        <div id="fiftyArea" style="width: 100%; display: none;">
+          <div class="unlock-banner">🔥 10連3回ハズレ救済！50連ガチャ解放中 🔥</div>
+          <button id="btnPull50" class="gacha-choice-btn fifty" type="button" style="margin-top: 8px;">
+            <span>50連ガチャ（解放！）</span>
+            <span class="choice-sub">50回一気排出</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ガチャ排出＆開封画面 -->
+    <section id="screenMachine" class="screen">
+      <div class="machine-stage">
+        <div id="stageLabel" class="stage-label">ガチャ抽選中...</div>
+        <div id="capsuleMachine" class="capsule-machine">
+          <div id="machineDome" class="machine-dome">
+            <div class="inner-ball" style="left: 16px; top: 24px; background: #18181b;"></div>
+            <div class="inner-ball" style="left: 52px; top: 16px; background: #18181b;"></div>
+            <div class="inner-ball" style="left: 78px; top: 36px; background: #18181b;"></div>
+            <div class="inner-ball" style="left: 28px; top: 58px; background: #18181b;"></div>
+            <div class="inner-ball" style="left: 64px; top: 64px; background: #18181b;"></div>
+          </div>
+          <div class="machine-base">
+            <div class="machine-knob"></div>
+          </div>
+        </div>
+        <div class="tray-area">
+          <div id="trayGrid" class="tray-grid mode-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 結果画面 -->
+    <section id="screenResult" class="screen">
+      <div class="result-wrapper">
+        <div id="resultContent" class="result-content"></div>
+        <button id="btnRetry" class="retry-btn" type="button">もう一度抽選する</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const BASE_CHARS = ['わ', 'た', 'べ', 'な', 'な', 'み', 'み'];
+    const JACKPOT_WORD = 'わたなべみなみ';
+    const NEAR_WORD = 'みなみわたなべ';
+
+    let soundEnabled = true;
+    let audioCtx = null;
+    let totalPulls = 0;       // 実際にシャッフルした純粋な累計回数
+    let tenMissStreak = 0;    // 10連の連続ハズレ回数
+    let fiftyUnlocked = false;  // 50連解放フラグ
+    let isAnimating = false;
+
+    const el = {
+      app: document.getElementById('app'),
+      flash: document.getElementById('screenFlash'),
+      soundToggle: document.getElementById('soundToggle'),
+      screenStart: document.getElementById('screenStart'),
+      screenSelect: document.getElementById('screenSelect'),
+      screenMachine: document.getElementById('screenMachine'),
+      screenResult: document.getElementById('screenResult'),
+      btnToSelect: document.getElementById('btnToSelect'),
+      btnPull1: document.getElementById('btnPull1'),
+      btnPull10: document.getElementById('btnPull10'),
+      btnPull50: document.getElementById('btnPull50'),
+      fiftyArea: document.getElementById('fiftyArea'),
+      pityStatus: document.getElementById('pityStatus'),
+      stageLabel: document.getElementById('stageLabel'),
+      capsuleMachine: document.getElementById('capsuleMachine'),
+      trayGrid: document.getElementById('trayGrid'),
+      resultContent: document.getElementById('resultContent'),
+      btnRetry: document.getElementById('btnRetry'),
+    };
+
+    function getAudio() {
+      if (!soundEnabled) return null;
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.09, type = 'sine', delay = 0, gainVal = 0.12) {
+      const ctx = getAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playPopSE(tier) {
+      if (tier === 'gold') {
+        playTone(660, 0.12, 'triangle', 0, 0.18);
+        playTone(880, 0.14, 'triangle', 0.06, 0.18);
+        playTone(1174.66, 0.25, 'sine', 0.12, 0.2);
+      } else if (tier === 'red') {
+        playTone(523.25, 0.12, 'sawtooth', 0, 0.14);
+        playTone(783.99, 0.2, 'triangle', 0.08, 0.16);
+      } else {
+        playTone(260, 0.055, 'sine', 0, 0.08);
+      }
+    }
+
+    function playFanfare(tier) {
+      if (tier === 'gold') {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+        notes.forEach((n, i) => playTone(n, 0.22, 'triangle', i * 0.09, 0.2));
+      } else if (tier === 'red') {
+        playTone(440, 0.14, 'triangle', 0, 0.16);
+        playTone(554.37, 0.14, 'triangle', 0.1, 0.16);
+        playTone(659.25, 0.25, 'triangle', 0.2, 0.18);
+      } else {
+        playTone(293.66, 0.18, 'sine', 0, 0.1);
+        playTone(246.94, 0.26, 'sine', 0.16, 0.1);
+      }
+    }
+
+    el.soundToggle.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      el.soundToggle.textContent = soundEnabled ? '🔊 SE ON' : '🔇 SE OFF';
+    });
+
+    function showScreen(target) {
+      [el.screenStart, el.screenSelect, el.screenMachine, el.screenResult].forEach((s) => {
+        s.classList.toggle('active', s === target);
+      });
+    }
+
+    function updateSelectUI() {
+      el.pityStatus.textContent = fiftyUnlocked
+        ? `50連ガチャ解放中！（累計 ${totalPulls}回）`
+        : `10連連続ハズレ：${tenMissStreak} / 3回（累計 ${totalPulls}回）`;
+      el.fiftyArea.style.display = fiftyUnlocked ? 'block' : 'none';
+    }
+
+    function shuffleChars() {
+      const arr = [...BASE_CHARS];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      const word = arr.join('');
+      if (word === JACKPOT_WORD) return { word, tier: 'gold' };
+      if (word === NEAR_WORD) return { word, tier: 'red' };
+      return { word, tier: 'black' };
+    }
+
+    function triggerFlash(type) {
+      el.flash.className = 'screen-flash';
+      void el.flash.offsetWidth;
+      el.flash.classList.add(type);
+    }
+
+    function launchConfetti() {
+      const colors = ['#ffd54f', '#ff8f00', '#ff3b5c', '#38bdf8', '#a78bfa', '#34d399'];
+      for (let i = 0; i < 42; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.background = colors[i % colors.length];
+        piece.style.animationDuration = `${1.6 + Math.random() * 1.4}s`;
+        piece.style.animationDelay = `${Math.random() * 0.45}s`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 3400);
+      }
+    }
+
+    function createRainHTML(count = 28) {
+      let html = '<div class="rain-layer" aria-hidden="true">';
+      for (let i = 0; i < count; i++) {
+        const left = (i * 3.7) % 100;
+        const dur = (0.65 + (i % 5) * 0.14).toFixed(2);
+        const delay = ((i % 7) * -0.15).toFixed(2);
+        html += `<div class="rain-drop" style="left:${left}%;animation-duration:${dur}s;animation-delay:${delay}s;"></div>`;
+      }
+      html += '</div>';
+      return html;
+    }
+
+    function wait(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    // 連の中で最初に出た当たり・ニアピンの位置（1始まり）を元に累計回数を加算する
+    function calculateHitPullCount(results) {
+      const hitIndex = results.findIndex((r) => r.tier === 'gold' || r.tier === 'red');
+      if (hitIndex === -1) {
+        totalPulls += results.length;
+        return null;
+      }
+      const pullsUsedInThisBatch = hitIndex + 1;
+      totalPulls += pullsUsedInThisBatch;
+      return {
+        hitPullNumber: totalPulls,
+        batchPosition: pullsUsedInThisBatch,
+        batchSize: results.length,
+      };
+    }
+
+    async function runGacha(count) {
+      if (isAnimating) return;
+      isAnimating = true;
+
+      const results = Array.from({ length: count }, () => shuffleChars());
+      const hasGold = results.some((r) => r.tier === 'gold');
+      const hasRed = results.some((r) => r.tier === 'red');
+      const highestTier = hasGold ? 'gold' : hasRed ? 'red' : 'black';
+
+      showScreen(el.screenMachine);
+      el.trayGrid.innerHTML = '';
+      el.trayGrid.className = `tray-grid mode-${count === 1 ? 1 : count === 10 ? 10 : 50}`;
+      el.capsuleMachine.className = 'capsule-machine spinning';
+      el.app.classList.remove('shake-light', 'shake-heavy');
+
+      if (highestTier === 'gold') {
+        el.stageLabel.textContent = '✨ 超激熱！大当たりカプセル反応あり！！ ✨';
+        el.capsuleMachine.classList.add('aura-gold');
+        el.app.classList.add('shake-heavy');
+        playFanfare('gold');
+      } else if (highestTier === 'red') {
+        el.stageLabel.textContent = '🔥 熱い！ニアピンカプセル反応あり！ 🔥';
+        el.capsuleMachine.classList.add('aura-red');
+        el.app.classList.add('shake-light');
+        playFanfare('red');
+      } else {
+        el.stageLabel.textContent = `${count}連ガチャ 排出中...`;
+      }
+
+      const stepDelay = count === 1 ? 260 : count === 10 ? 85 : 26;
+      const capsuleEls = [];
+
+      results.forEach((item) => {
+        const wrap = document.createElement('div');
+        const isRare = item.tier === 'gold' || item.tier === 'red';
+        wrap.className = `capsule-wrap ${item.tier}${isRare ? ' hit-rare' : ''}`;
+        wrap.innerHTML = `
+          ${isRare ? '<div class="sunburst"></div>' : ''}
+          <div class="capsule">
+            <div class="capsule-top"></div>
+            <div class="capsule-bottom"></div>
+          </div>
+        `;
+        el.trayGrid.appendChild(wrap);
+        capsuleEls.push({ wrap, tier: item.tier });
+      });
+
+      await wait(240);
+
+      for (let i = 0; i < capsuleEls.length; i++) {
+        const { wrap, tier } = capsuleEls[i];
+        wrap.classList.add('popped');
+        if (tier === 'gold') {
+          triggerFlash('gold');
+          playPopSE('gold');
+        } else if (tier === 'red') {
+          triggerFlash('red');
+          playPopSE('red');
+        } else if (count <= 10 || i % 3 === 0) {
+          playPopSE('black');
+        }
+        await wait(stepDelay);
+      }
+
+      el.capsuleMachine.classList.remove('spinning');
+      el.stageLabel.textContent = 'カプセルオープン！！';
+      await wait(360);
+
+      capsuleEls.forEach(({ wrap }) => wrap.classList.add('opened'));
+      if (highestTier === 'gold') triggerFlash('gold');
+      if (highestTier === 'red') triggerFlash('red');
+
+      await wait(520);
+      el.app.classList.remove('shake-light', 'shake-heavy');
+      renderResult(count, results, highestTier);
+      isAnimating = false;
+    }
+
+    function renderResult(count, results, highestTier) {
+      const goldItem = results.find((r) => r.tier === 'gold');
+      const redItem = results.find((r) => r.tier === 'red');
+      const hitInfo = calculateHitPullCount(results);
+
+      if (highestTier === 'gold' || highestTier === 'red') {
+        tenMissStreak = 0;
+        fiftyUnlocked = false;
+      } else if (count === 10) {
+        tenMissStreak += 1;
+        if (tenMissStreak >= 3) {
+          fiftyUnlocked = true;
+        }
+      }
+
+      showScreen(el.screenResult);
+
+      if (goldItem) {
+        const subPullText =
+          hitInfo && hitInfo.batchSize > 1
+            ? `（${hitInfo.batchSize}連の${hitInfo.batchPosition}回目）`
+            : '';
+        el.resultContent.innerHTML = `
+          <div class="hero-card jackpot">
+            <h2 class="hero-title-gold">大当たり‼️</h2>
+            <div class="hit-count-badge">★ 通算 ${hitInfo.hitPullNumber}回目 で的中${subPullText}</div>
+            <div class="hero-word">${goldItem.word}</div>
+            <p class="hero-msg">1/1,260の奇跡降臨！！完璧すぎる並び替えです！！</p>
+          </div>
+        `;
+        launchConfetti();
+        return;
+      }
+
+      if (redItem) {
+        const subPullText =
+          hitInfo && hitInfo.batchSize > 1
+            ? `（${hitInfo.batchSize}連の${hitInfo.batchPosition}回目）`
+            : '';
+        el.resultContent.innerHTML = `
+          <div class="hero-card near">
+            <h2 class="hero-title-red">ニアピン賞‼️</h2>
+            <div class="hit-count-badge">◆ 通算 ${hitInfo.hitPullNumber}回目 で惜しい一撃${subPullText}</div>
+            <div class="hero-word">${redItem.word}</div>
+            <p class="hero-msg">惜しいっ！！「みなみ」と「わたなべ」が逆転してる…！</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (count === 1) {
+        el.resultContent.innerHTML = `
+          ${createRainHTML(24)}
+          <div class="miss-card">
+            <p class="miss-label">ハズレ…</p>
+            <p class="miss-sub">雨が降ってきた…（累計 ${totalPulls}回）</p>
+            <div class="single-miss-word">${results[0].word}</div>
+          </div>
+        `;
+      } else {
+        const listHtml = results
+          .map(
+            (r, idx) =>
+              `<div class="miss-item"><span class="idx">#${idx + 1}</span><span>${r.word}</span></div>`
+          )
+          .join('');
+        const colsClass = count >= 50 ? 'cols-2' : 'cols-1';
+        el.resultContent.innerHTML = `
+          ${createRainHTML(30)}
+          <div class="miss-card">
+            <p class="miss-label">${count}連 ハズレ…</p>
+            <p class="miss-sub">当たり・ニアピンなし…（累計 ${totalPulls}回）</p>
+            <div class="multi-miss-list ${colsClass}">${listHtml}</div>
+          </div>
+        `;
+      }
+    }
+
+    el.btnToSelect.addEventListener('click', () => {
+      updateSelectUI();
+      showScreen(el.screenSelect);
+    });
+
+    el.btnPull1.addEventListener('click', () => runGacha(1));
+    el.btnPull10.addEventListener('click', () => runGacha(10));
+    el.btnPull50.addEventListener('click', () => runGacha(50));
+
+    el.btnRetry.addEventListener('click', () => {
+      if (isAnimating) return;
+      updateSelectUI();
+      showScreen(el.screenSelect);
+    });
+  </script>
+</body>
+</html>
