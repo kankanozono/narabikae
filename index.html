@@ -907,12 +907,12 @@
           <div class="record-item fastest">
             <div class="record-title">⚡ 最短的中記録</div>
             <div id="fastestValue" class="record-value">--- 回</div>
-            <div id="fastestSub" class="record-sub">読込待機中</div>
+            <div id="fastestSub" class="record-sub">読込中...</div>
           </div>
           <div class="record-item longest">
             <div class="record-title">🐢 最長ハマり記録</div>
             <div id="longestValue" class="record-value">--- 回</div>
-            <div id="longestSub" class="record-sub">読込待機中</div>
+            <div id="longestSub" class="record-sub">読込中...</div>
           </div>
         </div>
 
@@ -985,10 +985,10 @@
 
   <script>
     // =========================================================
-    // Supabase 接続設定（作成後にここを書き換えるだけで有効化）
+    // Supabase 接続設定
     // =========================================================
-    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+    const SUPABASE_URL = 'https://ptkldulladfsxhjurdkr.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_7sdvTL3GLzW37msIAgBXtA_por4l3kZ';
     const SUPABASE_TABLE = 'gacha_records';
     // 大当たり（gold）のみランキング対象にする場合は true、ニアピン（red）も含める場合は false
     const RECORD_GOLD_ONLY = false;
@@ -1364,18 +1364,14 @@
             <div class="hit-count-badge">★ 通算 ${hitInfo.hitPullNumber}回目 で的中${subPullText}</div>
             <div class="hero-word">${goldItem.word}</div>
             <p class="hero-msg">1/1,260の奇跡降臨！！完璧すぎる並び替えです！！</p>
-            <div id="recordSyncNote" class="hero-record-note">${
-              isSupabaseConfigured() ? '記録を送信中...' : '※ Supabase接続後に最短・最長記録へ自動登録されます'
-            }</div>
+            <div id="recordSyncNote" class="hero-record-note">記録を送信中...</div>
           </div>
         `;
         launchConfetti();
-        if (isSupabaseConfigured()) {
-          const ok = await submitRecordToSupabase(hitInfo.hitPullNumber, 'gold');
-          const noteEl = document.getElementById('recordSyncNote');
-          if (noteEl) {
-            noteEl.textContent = ok ? '✓ みんなの記録に送信完了！' : '※ 記録の送信に失敗しました';
-          }
+        const ok = await submitRecordToSupabase(hitInfo.hitPullNumber, 'gold');
+        const noteEl = document.getElementById('recordSyncNote');
+        if (noteEl) {
+          noteEl.textContent = ok ? '✓ みんなの記録に送信完了！' : '※ 記録の送信に失敗しました';
         }
         return;
       }
@@ -1392,15 +1388,11 @@
             <div class="hero-word">${redItem.word}</div>
             <p class="hero-msg">惜しいっ！！「みなみ」と「わたなべ」が逆転してる…！</p>
             <div id="recordSyncNote" class="hero-record-note">${
-              isSupabaseConfigured() && !RECORD_GOLD_ONLY
-                ? '記録を送信中...'
-                : isSupabaseConfigured()
-                  ? '※ 現在は大当たりのみ記録対象です'
-                  : '※ Supabase接続後に最短・最長記録へ自動登録されます'
+              !RECORD_GOLD_ONLY ? '記録を送信中...' : '※ 現在は大当たりのみ記録対象です'
             }</div>
           </div>
         `;
-        if (isSupabaseConfigured() && !RECORD_GOLD_ONLY) {
+        if (!RECORD_GOLD_ONLY) {
           const ok = await submitRecordToSupabase(hitInfo.hitPullNumber, 'red');
           const noteEl = document.getElementById('recordSyncNote');
           if (noteEl) {
