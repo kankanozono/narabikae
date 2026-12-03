@@ -149,7 +149,7 @@
       background: var(--bg-card);
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 24px;
-      padding: 22px 18px;
+      padding: 18px 16px;
       text-align: center;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
     }
@@ -158,44 +158,44 @@
       display: flex;
       justify-content: center;
       gap: 5px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .char-tile {
-      width: 38px;
-      height: 44px;
+      width: 36px;
+      height: 42px;
       border-radius: 10px;
       background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
       border: 1px solid rgba(255, 255, 255, 0.2);
       display: grid;
       place-items: center;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 800;
       box-shadow: 0 4px 0 #0f172a;
     }
 
     .main-title {
-      margin: 0 0 6px;
-      font-size: 22px;
+      margin: 0 0 4px;
+      font-size: 21px;
       font-weight: 900;
       letter-spacing: 0.02em;
     }
 
     .sub-desc {
-      margin: 0 0 14px;
+      margin: 0 0 12px;
       font-size: 12px;
-      line-height: 1.55;
+      line-height: 1.5;
       color: var(--text-sub);
     }
 
     .prize-mini-box {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       background: rgba(15, 23, 42, 0.75);
       border-radius: 14px;
-      padding: 10px 12px;
-      margin-bottom: 18px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
       font-size: 12px;
       text-align: left;
     }
@@ -215,9 +215,60 @@
       font-weight: 800;
     }
 
+    /* みんなの記録枠（最短・最長） */
+    .records-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .record-item {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .record-item.fastest {
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .record-item.longest {
+      border-color: rgba(255, 143, 0, 0.45);
+    }
+
+    .record-title {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-sub);
+      margin-bottom: 2px;
+    }
+
+    .record-value {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .record-item.fastest .record-value {
+      color: var(--accent-cyan);
+    }
+
+    .record-item.longest .record-value {
+      color: var(--accent-gold);
+    }
+
+    .record-sub {
+      font-size: 10px;
+      color: #64748b;
+      margin-top: 1px;
+    }
+
     .btn-primary {
       width: 100%;
-      padding: 15px 18px;
+      padding: 14px 18px;
       border: none;
       border-radius: 16px;
       background: linear-gradient(135deg, #ffd54f 0%, #ff8f00 100%);
@@ -238,7 +289,7 @@
       width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
       align-items: center;
     }
 
@@ -256,10 +307,29 @@
       border-radius: 999px;
     }
 
+    .mini-record-strip {
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+    .mini-record-strip strong.fast {
+      color: var(--accent-cyan);
+    }
+    .mini-record-strip strong.long {
+      color: var(--accent-gold);
+    }
+
     .gacha-choice-btn {
       position: relative;
       width: 100%;
-      padding: 16px 18px;
+      padding: 15px 18px;
       border-radius: 18px;
       border: 1px solid rgba(255, 255, 255, 0.18);
       background: linear-gradient(145deg, #252c44 0%, #171b2c 100%);
@@ -600,7 +670,7 @@
     /* 特大ヒーロー表示（大当たり・ニアピン） */
     .hero-card {
       width: 100%;
-      padding: 20px 14px;
+      padding: 18px 14px;
       border-radius: 24px;
       background: rgba(15, 23, 42, 0.88);
       backdrop-filter: blur(8px);
@@ -660,7 +730,7 @@
       font-weight: 900;
       letter-spacing: 0.08em;
       padding: 12px 10px;
-      margin: 6px 0 12px;
+      margin: 6px 0 10px;
       border-radius: 16px;
       background: rgba(0, 0, 0, 0.45);
     }
@@ -676,9 +746,16 @@
     .hero-msg {
       margin: 0;
       font-size: 13px;
-      line-height: 1.6;
+      line-height: 1.55;
       color: #f1f5f9;
       font-weight: 700;
+    }
+
+    .hero-record-note {
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--accent-cyan);
+      font-weight: 800;
     }
 
     /* ハズレ表示 */
@@ -824,6 +901,21 @@
             <span>1/1,260</span>
           </div>
         </div>
+
+        <!-- みんなの最短・最長記録枠 -->
+        <div class="records-box" aria-label="みんなの的中記録">
+          <div class="record-item fastest">
+            <div class="record-title">⚡ 最短的中記録</div>
+            <div id="fastestValue" class="record-value">--- 回</div>
+            <div id="fastestSub" class="record-sub">読込待機中</div>
+          </div>
+          <div class="record-item longest">
+            <div class="record-title">🐢 最長ハマり記録</div>
+            <div id="longestValue" class="record-value">--- 回</div>
+            <div id="longestSub" class="record-sub">読込待機中</div>
+          </div>
+        </div>
+
         <button id="btnToSelect" class="btn-primary" type="button">抽選する</button>
       </div>
     </section>
@@ -832,7 +924,12 @@
     <section id="screenSelect" class="screen">
       <div class="select-box">
         <h2 class="select-heading">何連ガチャを引く？</h2>
-        <div id="pityStatus" class="pity-status">10連連続ハズレ：0 / 3回</div>
+        <div id="pityStatus" class="pity-status">10連連続ハズレ：0 / 3回（累計 0回）</div>
+
+        <div class="mini-record-strip">
+          <span>⚡ 最短：<strong id="miniFastest" class="fast">---回</strong></span>
+          <span>🐢 最長：<strong id="miniLongest" class="long">---回</strong></span>
+        </div>
 
         <button id="btnPull1" class="gacha-choice-btn" type="button">
           <span>1連ガチャ</span>
@@ -887,6 +984,15 @@
   </div>
 
   <script>
+    // =========================================================
+    // Supabase 接続設定（作成後にここを書き換えるだけで有効化）
+    // =========================================================
+    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+    const SUPABASE_TABLE = 'gacha_records';
+    // 大当たり（gold）のみランキング対象にする場合は true、ニアピン（red）も含める場合は false
+    const RECORD_GOLD_ONLY = false;
+
     const BASE_CHARS = ['わ', 'た', 'べ', 'な', 'な', 'み', 'み'];
     const JACKPOT_WORD = 'わたなべみなみ';
     const NEAR_WORD = 'みなみわたなべ';
@@ -917,7 +1023,103 @@
       trayGrid: document.getElementById('trayGrid'),
       resultContent: document.getElementById('resultContent'),
       btnRetry: document.getElementById('btnRetry'),
+      fastestValue: document.getElementById('fastestValue'),
+      fastestSub: document.getElementById('fastestSub'),
+      longestValue: document.getElementById('longestValue'),
+      longestSub: document.getElementById('longestSub'),
+      miniFastest: document.getElementById('miniFastest'),
+      miniLongest: document.getElementById('miniLongest'),
     };
+
+    function isSupabaseConfigured() {
+      return (
+        SUPABASE_URL &&
+        SUPABASE_ANON_KEY &&
+        !SUPABASE_URL.includes('YOUR_SUPABASE_URL') &&
+        !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_ANON_KEY')
+      );
+    }
+
+    function tierLabel(tier) {
+      return tier === 'gold' ? '大当たり' : 'ニアピン賞';
+    }
+
+    function renderRecordDisplay(fastestRow, longestRow, statusText = '') {
+      if (fastestRow && typeof fastestRow.pulls === 'number') {
+        el.fastestValue.textContent = `${fastestRow.pulls.toLocaleString()} 回`;
+        el.fastestSub.textContent = tierLabel(fastestRow.tier);
+        el.miniFastest.textContent = `${fastestRow.pulls.toLocaleString()}回`;
+      } else {
+        el.fastestValue.textContent = '--- 回';
+        el.fastestSub.textContent = statusText || 'まだ記録なし';
+        el.miniFastest.textContent = '---回';
+      }
+
+      if (longestRow && typeof longestRow.pulls === 'number') {
+        el.longestValue.textContent = `${longestRow.pulls.toLocaleString()} 回`;
+        el.longestSub.textContent = tierLabel(longestRow.tier);
+        el.miniLongest.textContent = `${longestRow.pulls.toLocaleString()}回`;
+      } else {
+        el.longestValue.textContent = '--- 回';
+        el.longestSub.textContent = statusText || 'まだ記録なし';
+        el.miniLongest.textContent = '---回';
+      }
+    }
+
+    async function fetchRecordsFromSupabase() {
+      if (!isSupabaseConfigured()) {
+        renderRecordDisplay(null, null, 'DB未接続');
+        return;
+      }
+
+      const headers = {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      };
+      const tierFilter = RECORD_GOLD_ONLY ? '&tier=eq.gold' : '';
+      const baseEndpoint = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/${SUPABASE_TABLE}`;
+
+      try {
+        const [fastRes, longRes] = await Promise.all([
+          fetch(`${baseEndpoint}?select=pulls,tier${tierFilter}&order=pulls.asc&limit=1`, { headers }),
+          fetch(`${baseEndpoint}?select=pulls,tier${tierFilter}&order=pulls.desc&limit=1`, { headers }),
+        ]);
+
+        if (!fastRes.ok || !longRes.ok) {
+          throw new Error('Supabase fetch error');
+        }
+
+        const fastData = await fastRes.json();
+        const longData = await longRes.json();
+        renderRecordDisplay(fastData[0] || null, longData[0] || null);
+      } catch (err) {
+        renderRecordDisplay(null, null, '取得エラー');
+      }
+    }
+
+    async function submitRecordToSupabase(pulls, tier) {
+      if (!isSupabaseConfigured()) return false;
+      if (RECORD_GOLD_ONLY && tier !== 'gold') return false;
+
+      const baseEndpoint = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/${SUPABASE_TABLE}`;
+      try {
+        const res = await fetch(baseEndpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+            Prefer: 'return=minimal',
+          },
+          body: JSON.stringify({ pulls, tier }),
+        });
+        if (!res.ok) return false;
+        await fetchRecordsFromSupabase();
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
 
     function getAudio() {
       if (!soundEnabled) return null;
@@ -1130,11 +1332,11 @@
 
       await wait(520);
       el.app.classList.remove('shake-light', 'shake-heavy');
-      renderResult(count, results, highestTier);
+      await renderResult(count, results, highestTier);
       isAnimating = false;
     }
 
-    function renderResult(count, results, highestTier) {
+    async function renderResult(count, results, highestTier) {
       const goldItem = results.find((r) => r.tier === 'gold');
       const redItem = results.find((r) => r.tier === 'red');
       const hitInfo = calculateHitPullCount(results);
@@ -1162,9 +1364,19 @@
             <div class="hit-count-badge">★ 通算 ${hitInfo.hitPullNumber}回目 で的中${subPullText}</div>
             <div class="hero-word">${goldItem.word}</div>
             <p class="hero-msg">1/1,260の奇跡降臨！！完璧すぎる並び替えです！！</p>
+            <div id="recordSyncNote" class="hero-record-note">${
+              isSupabaseConfigured() ? '記録を送信中...' : '※ Supabase接続後に最短・最長記録へ自動登録されます'
+            }</div>
           </div>
         `;
         launchConfetti();
+        if (isSupabaseConfigured()) {
+          const ok = await submitRecordToSupabase(hitInfo.hitPullNumber, 'gold');
+          const noteEl = document.getElementById('recordSyncNote');
+          if (noteEl) {
+            noteEl.textContent = ok ? '✓ みんなの記録に送信完了！' : '※ 記録の送信に失敗しました';
+          }
+        }
         return;
       }
 
@@ -1179,8 +1391,22 @@
             <div class="hit-count-badge">◆ 通算 ${hitInfo.hitPullNumber}回目 で惜しい一撃${subPullText}</div>
             <div class="hero-word">${redItem.word}</div>
             <p class="hero-msg">惜しいっ！！「みなみ」と「わたなべ」が逆転してる…！</p>
+            <div id="recordSyncNote" class="hero-record-note">${
+              isSupabaseConfigured() && !RECORD_GOLD_ONLY
+                ? '記録を送信中...'
+                : isSupabaseConfigured()
+                  ? '※ 現在は大当たりのみ記録対象です'
+                  : '※ Supabase接続後に最短・最長記録へ自動登録されます'
+            }</div>
           </div>
         `;
+        if (isSupabaseConfigured() && !RECORD_GOLD_ONLY) {
+          const ok = await submitRecordToSupabase(hitInfo.hitPullNumber, 'red');
+          const noteEl = document.getElementById('recordSyncNote');
+          if (noteEl) {
+            noteEl.textContent = ok ? '✓ みんなの記録に送信完了！' : '※ 記録の送信に失敗しました';
+          }
+        }
         return;
       }
 
@@ -1226,6 +1452,9 @@
       updateSelectUI();
       showScreen(el.screenSelect);
     });
+
+    // 初回ロード時に記録を取得
+    fetchRecordsFromSupabase();
   </script>
 </body>
 </html>
