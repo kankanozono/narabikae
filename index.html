@@ -890,10 +890,10 @@
           <div class="char-tile">み</div>
         </div>
         <h1 class="main-title">わたなべみなみ 並び替えガチャ</h1>
-        <p class="sub-desc">7文字をランダムにシャッフル！<br>一致する並びを引けるか運試ししよう。</p>
+        <p class="sub-desc">7文字をランダムにシャッフル！<br>大当たりを引けるか運試ししよう。</p>
         <div class="prize-mini-box">
           <div class="prize-row">
-            <span class="gold-txt">★ 大当たり：わたなべみなみ</span>
+            <span class="gold-txt">★ 大当たり：わたなべみなみ（記録対象）</span>
             <span>1/1,260</span>
           </div>
           <div class="prize-row">
@@ -990,8 +990,8 @@
     const SUPABASE_URL = 'https://ptkldulladfsxhjurdkr.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB0a2xkdWxsYWRmc3hoanVyZGtyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNjc5NzIsImV4cCI6MjExMTg0Mzk3Mn0.f3I9Cp5xR_RlqXMz6FD9wiRKs-m5_7sVs0Wdzzfu07k';
     const SUPABASE_TABLE = 'gacha_records';
-    // 大当たり（gold）のみランキング対象にする場合は true、ニアピン（red）も含める場合は false
-    const RECORD_GOLD_ONLY = false;
+    // 大当たり（gold）のみ記録対象
+    const RECORD_GOLD_ONLY = true;
 
     const BASE_CHARS = ['わ', 'た', 'べ', 'な', 'な', 'み', 'み'];
     const JACKPOT_WORD = 'わたなべみなみ';
@@ -999,7 +999,7 @@
 
     let soundEnabled = true;
     let audioCtx = null;
-    let totalPulls = 0;       // 実際にシャッフルした純粋な累計回数
+    let totalPulls = 0;       // 大当たりを引くまでの累計回数（大当たりで0にリセット）
     let tenMissStreak = 0;    // 10連の連続ハズレ回数
     let fiftyUnlocked = false;  // 50連解放フラグ
     let isAnimating = false;
@@ -1242,17 +1242,18 @@
       return new Promise((resolve) => setTimeout(resolve, ms));
     }
 
-    // 連の中で最初に出た当たり・ニアピンの位置（1始まり）を元に累計回数を加算する
-    function calculateHitPullCount(results) {
-      const hitIndex = results.findIndex((r) => r.tier === 'gold' || r.tier === 'red');
-      if (hitIndex === -1) {
+    // 大当たり（gold）が出た位置までの回数を確定し、累計カウントを0にリセットする
+    function calculateGoldHitAndReset(results) {
+      const goldIndex = results.findIndex((r) => r.tier === 'gold');
+      if (goldIndex === -1) {
         totalPulls += results.length;
         return null;
       }
-      const pullsUsedInThisBatch = hitIndex + 1;
-      totalPulls += pullsUsedInThisBatch;
+      const pullsUsedInThisBatch = goldIndex + 1;
+      const recordedPullNumber = totalPulls + pullsUsedInThisBatch;
+      totalPulls = 0; // 大当たり達成でカウントリセット
       return {
-        hitPullNumber: totalPulls,
+        hitPullNumber: recordedPullNumber,
         batchPosition: pullsUsedInThisBatch,
         batchSize: results.length,
       };
@@ -1339,9 +1340,12 @@
     async function renderResult(count, results, highestTier) {
       const goldItem = results.find((r) => r.tier === 'gold');
       const redItem = results.find((r) => r.tier === 'red');
-      const hitInfo = calculateHitPullCount(results);
+      const goldHitInfo = calculateGoldHitAndReset(results);
 
-      if (highestTier === 'gold' || highestTier === 'red') {
+      if (highestTier === 'gold') {
+        tenMissStreak = 0;
+        fiftyUnlocked = false;
+      } else if (highestTier === 'red') {
         tenMissStreak = 0;
         fiftyUnlocked = false;
       } else if (count === 10) {
@@ -1353,22 +1357,22 @@
 
       showScreen(el.screenResult);
 
-      if (goldItem) {
+      if (goldItem && goldHitInfo) {
         const subPullText =
-          hitInfo && hitInfo.batchSize > 1
-            ? `（${hitInfo.batchSize}連の${hitInfo.batchPosition}回目）`
+          goldHitInfo.batchSize > 1
+            ? `（${goldHitInfo.batchSize}連の${goldHitInfo.batchPosition}回目）`
             : '';
         el.resultContent.innerHTML = `
           <div class="hero-card jackpot">
             <h2 class="hero-title-gold">大当たり‼️</h2>
-            <div class="hit-count-badge">★ 通算 ${hitInfo.hitPullNumber}回目 で的中${subPullText}</div>
+            <div class="hit-count-badge">★ 通算 ${goldHitInfo.hitPullNumber}回目 で的中${subPullText}</div>
             <div class="hero-word">${goldItem.word}</div>
-            <p class="hero-msg">1/1,260の奇跡降臨！！完璧すぎる並び替えです！！</p>
+            <p class="hero-msg">1/1,260の奇跡降臨！！完璧すぎる並び替えです！！<br>（累計カウントは0回にリセットされました）</p>
             <div id="recordSyncNote" class="hero-record-note">記録を送信中...</div>
           </div>
         `;
         launchConfetti();
-        const ok = await submitRecordToSupabase(hitInfo.hitPullNumber, 'gold');
+        const ok = await submitRecordToSupabase(goldHitInfo.hitPullNumber, 'gold');
         const noteEl = document.getElementById('recordSyncNote');
         if (noteEl) {
           noteEl.textContent = ok ? '✓ みんなの記録に送信完了！' : '※ 記録の送信に失敗しました';
@@ -1377,28 +1381,14 @@
       }
 
       if (redItem) {
-        const subPullText =
-          hitInfo && hitInfo.batchSize > 1
-            ? `（${hitInfo.batchSize}連の${hitInfo.batchPosition}回目）`
-            : '';
         el.resultContent.innerHTML = `
           <div class="hero-card near">
             <h2 class="hero-title-red">ニアピン賞‼️</h2>
-            <div class="hit-count-badge">◆ 通算 ${hitInfo.hitPullNumber}回目 で惜しい一撃${subPullText}</div>
+            <div class="hit-count-badge">◆ 現在の累計 ${totalPulls}回目</div>
             <div class="hero-word">${redItem.word}</div>
-            <p class="hero-msg">惜しいっ！！「みなみ」と「わたなべ」が逆転してる…！</p>
-            <div id="recordSyncNote" class="hero-record-note">${
-              !RECORD_GOLD_ONLY ? '記録を送信中...' : '※ 現在は大当たりのみ記録対象です'
-            }</div>
+            <p class="hero-msg">惜しいっ！！「みなみ」と「わたなべ」が逆転してる…！<br>※大当たりではないためカウントは継続中！</p>
           </div>
         `;
-        if (!RECORD_GOLD_ONLY) {
-          const ok = await submitRecordToSupabase(hitInfo.hitPullNumber, 'red');
-          const noteEl = document.getElementById('recordSyncNote');
-          if (noteEl) {
-            noteEl.textContent = ok ? '✓ みんなの記録に送信完了！' : '※ 記録の送信に失敗しました';
-          }
-        }
         return;
       }
 
